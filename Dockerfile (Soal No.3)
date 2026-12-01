@@ -1,0 +1,24 @@
+FROM ubuntu:26.04
+
+RUN apt-get update
+RUN apt-get install -y openssh-server
+
+RUN useradd -m -s /bin/bash aldi_ardyansah
+RUN mkdir -p /run/sshd
+RUN mkdir -p /home/aldi_ardyansah/.ssh
+
+COPY authorized_keys /home/aldi_ardyansah/.ssh/authorized_keys
+
+RUN chown -R aldi_ardyansah:aldi_ardyansah /home/aldi_ardyansah/.ssh
+RUN chmod 700 /home/aldi_ardyansah/.ssh
+RUN chmod 600 /home/aldi_ardyansah/.ssh/authorized_keys
+
+RUN sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin no/' /etc/ssh/sshd_config
+RUN sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config
+RUN sed -i 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/' /etc/ssh/sshd_config
+
+RUN echo "AllowUsers aldi_ardyansah" >> /etc/ssh/sshd_config
+
+EXPOSE 22
+
+CMD ["/usr/sbin/sshd", "-D", "-e"]
